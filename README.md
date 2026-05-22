@@ -7,4 +7,4 @@ Minimal repro for https://github.com/webpack/webpack/pull/20860#issuecomment-450
 
   `HookWebpackError: Cannot read properties of undefined (reading 'trim')`
 
-CI builds both packages and verifies this expected behavior.
+CI builds both packages; the `package-5.107` build reproduces the failure.

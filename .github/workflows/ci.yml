@@ -2,7 +2,6 @@ name: CI
 
 on:
   push:
-  pull_request:
 
 jobs:
   webpack-repro:
@@ -12,11 +11,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - package_dir: package-5.106
-            expect_failure: "false"
-          - package_dir: package-5.107
-            expect_failure: "true"
+        package_dir:
+          - package-5.106
+          - package-5.107
 
     steps:
       - uses: actions/checkout@v4
@@ -29,25 +26,6 @@ jobs:
         working-directory: ${{ matrix.package_dir }}
         run: npm ci --no-audit --no-fund
 
-      - name: Build and verify expected outcome
+      - name: Build
         working-directory: ${{ matrix.package_dir }}
-        env:
-          EXPECT_FAILURE: ${{ matrix.expect_failure }}
-        shell: bash
-        run: |
-          set -o pipefail
-          npm run build 2>&1 | tee build.log
-          status=${PIPESTATUS[0]}
-
-          if [ "$EXPECT_FAILURE" = "true" ]; then
-            if [ "$status" -eq 0 ]; then
-              echo "Expected build to fail for ${PWD}, but it succeeded."
-              exit 1
-            fi
-            grep -F "HookWebpackError: Cannot read properties of undefined (reading 'trim')" build.log
-          else
-            if [ "$status" -ne 0 ]; then
-              echo "Expected build to succeed for ${PWD}, but it failed."
-              exit "$status"
-            fi
-          fi
+        run: npm run build
